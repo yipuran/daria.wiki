@@ -1,1 +1,50 @@
-Welcome to the daria wiki!
+# daria 説明
+
+## ＤＢ接続の準備
+ＤＢ接続情報を、Windows ユーザのホームフォルダ下に、**.daria** というフォルダを用意して、
+そのフォルダ内に、ファイル名　**dbcon.json**　で、JSON書式で接続情報を記述する。
+
+### dbcon.json
+|JSONキー|項目|例|
+|:------|:---|:--|
+|driver|JDBCドライバ名|com.mysql.jdbc.Driver|
+|url|接続URL|jdbc:mysql://127.0.0.1:3306|
+|username|ユーザ名|root|
+|password|パスワード|pass|
+|scheme|スキーマ名|testDB|
+
+## データExcel ファイル
+- Excel 2010以上のExcel で記述する。
+- シート名は INSERT対象のテーブル名でなければならない。
+- シート内、１行目は挿入対象カラム名でなければならない。
+### セルの書式、型の注意
+- 対応する型は、整数、文字列、日付型のみ。
+- 文字列は、数字だけだと Excel 保存時に数値（NUMERIC）になりＤＢの列の型と一致しなくなる場合があるので、「'」シングルクォートを先頭に入力することで、数字だけの時でも文字列として保存でき問題は起きない。
+- 日付は、書式 yyyy/MM/dd 、時刻は、yyyy/MM/dd HH:mm で記述しなければならない。
+
+## 起動
+
+### TRUNCATE TABLE 実行して処理する場合、
+
+java -jar daria.jar -b <i>excelfile</i>
+
+### INSERT文を outfile に出力するだけの場合、
+
+java -jar daria.jar -o <i>excelfile</i> <i>outfile</i>
+
+**Excelファイルサイズが巨大な場合、java 実行オプション、ヒープサイズを指定した方が良い**
+
+java -jar -Xms1024m -Xmx1024m daria.jar -b excelfile
+
+### BATファイルサンプル
+Windows拡張子 bat ファイルの例
+
+```
+@echo off
+
+set excel=sample.xlsx
+
+@java -jar -Xms1024m -Xmx1024m daria.jar -b %excel%
+
+pause
+```
